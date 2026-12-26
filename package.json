@@ -1,0 +1,29 @@
+{
+  "name": "chaos-arena",
+  "version": "0.1.0",
+  "description": "A browser knockback brawler for 2 to 8 friends, where the arena is the deadliest player.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node dist/server.mjs",
+    "dev": "npm run build && npm start",
+    "test": "tsc && esbuild test/sim.test.ts --bundle --platform=node --format=esm --outfile=dist/sim.test.mjs --log-level=error && node dist/sim.test.mjs && npm run build && node test/net.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^6.0.0",
+    "@fontsource/saira-stencil-one": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHAOS ARENA</title>
+<meta name="claude:search" content="CHAOS ARENA is a playable 3D knockback brawler set on a floating, broken weather station. The player runs, jumps, dashes and shoves computer opponents off platforms while meteors fall and floors burn or collapse. Third-person, dusk sky, teal and amber machinery. A platform fighter party game.">
+<link rel="stylesheet" href="game.css"></head><body>
+<canvas id="c" tabindex="-1"></canvas>
+<div id="touch" class="screen" hidden><div class="panel small"><h2>You'll need a computer</h2><p>CHAOS ARENA is played with a keyboard and mouse. Open this link on a laptop or PC.</p><button id="touchgo" class="ghost">Look around anyway</button></div></div>
+<section id="title" class="screen"><div class="hero"><h1>CHAOS<br>ARENA</h1><p class="tag">Survive the chaos. Master the arena.</p>
+<div class="menu"><label>Your name<input id="name" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Player"></label>
+<div id="online"><button id="create" class="big">Create room</button><form id="joinf"><input id="code" maxlength="5" placeholder="Room code" aria-label="Room code" autocomplete="off" spellcheck="false"><button>Join</button></form></div>
+<button id="solo" class="big alt">Practice with bots</button><button id="set1" class="ghost">Settings and controls</button><p id="msg" role="alert"></p></div></div></section>
+<section id="lobby" class="screen side" hidden><div class="panel">
+<div id="invite"><p class="lab">Room code</p><div class="codeline"><b id="rcode"></b><button id="copy">Copy link</button></div></div>
+<h2 id="lobbyh">Drop bay</h2><ul id="plist"></ul>
+<div class="row" id="botrow"><button id="addbot">Add bot</button><button id="delbot" class="ghost">Remove bot</button></div>
+<p class="lab">Your fighter</p><div id="kinds" class="picks"></div><div id="cols" class="picks"></div>
+<div id="cfg"><p class="lab">Match</p><div class="seg" id="len"><button data-v="quick">Quick, 2:30</button><button data-v="full">Full, 8:00</button></div><label class="chk"><input type="checkbox" id="events"> Arena events</label><label class="chk"><input type="checkbox" id="ghosts"> Ghost hazards</label></div>
+<div class="foot"><p id="lmsg" class="dim"></p><div class="row"><button id="ready" class="big">Ready</button><button id="start" class="big">Start match</button></div>
+<div class="row"><button id="set2" class="ghost">Controls</button><button id="quit" class="ghost">Leave</button></div></div></div></section>
+<div id="hint" hidden></div>
+<div id="hud" hidden><div id="top"><div id="phase"></div><div id="clock"></div><div id="mine"></div></div><div id="banner"></div><div id="say" aria-live="polite"></div><ol id="board"></ol><ul id="feed" aria-live="polite"></ul><div id="cross"></div><div id="big"></div><div id="net"></div>
+<div id="bottom"><div id="abil"></div><div id="grip"><span>Grip</span><div><i></i></div><b></b></div></div><div id="ghostbar" hidden></div></div>
+<section id="results" class="screen" hidden><div class="panel wide"><p class="lab">Winner</p><h2 id="winner"></h2><ol id="rank"></ol><p class="lab">Awards</p><ul id="awards"></ul><div class="row"><button id="again" class="big">Rematch</button><button id="back">Back to lobby</button><button id="quit2" class="ghost">Leave</button></div><p id="rmsg" class="dim"></p></div></section>
+<section id="settings" class="screen" hidden><div class="panel wide"><h2>Settings</h2><div class="cols"><div><p class="lab">Keys</p><div id="keys"></div><button id="resetk" class="ghost">Reset to default</button></div><div><p class="lab">Feel</p><label>Mouse sensitivity<input id="sens" type="range" min="0.2" max="3" step="0.05"></label><label>Sound<input id="vol" type="range" min="0" max="1" step="0.05"></label><label>Music<input id="mvol" type="range" min="0" max="1" step="0.05"></label><label class="chk"><input id="shake" type="checkbox"> Screen shake</label><p class="lab">Graphics</p><div class="seg" id="qual"><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div><p class="dim" id="fps"></p></div></div><p id="kmsg" role="alert"></p><div class="row"><button id="closes" class="big">Done</button><button id="quit3" class="ghost">Leave match</button></div></div></section>
+<script src="game.js"></script></body></html>

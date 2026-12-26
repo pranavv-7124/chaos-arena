@@ -1,0 +1,34 @@
+// All sound is generated in code, so there are no audio files and no licences to track.
+let ac: AudioContext | null = null, out: GainNode, nb: AudioBuffer, mus: GainNode;
+export const vol = { v: 0.7, m: 0.5 };
+export function unlock() {
+  if (ac) { if (ac.state === 'suspended') void ac.resume(); return; }
+  try { ac = new AudioContext(); } catch { return; }
+  const c = ac.createDynamicsCompressor(); out = ac.createGain(); mus = ac.createGain(); out.connect(c); mus.connect(c); c.connect(ac.destination); apply();
+  nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const w = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); w.buffer = nb; w.loop = true; f.type = 'lowpass'; f.frequency.value = 320; g.gain.value = 0.08; w.connect(f).connect(g).connect(out); w.start();
+}
+export function apply() { if (ac) { out.gain.value = vol.v; mus.gain.value = vol.m * 0.5; } }
+function tone(type: OscillatorType, a: number, b: number, dur: number, g = 0.2, at = 0, to?: AudioNode) { if (!ac) return; const t = ac.currentTime + at, o = ac.createOscillator(), e = ac.createGain(); o.type = type; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, b), t + dur); e.gain.setValueAtTime(0.0001, t); e.gain.linearRampToValueAtTime(g, t + 0.008); e.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(e).connect(to ?? out); o.start(t); o.stop(t + dur + 0.02); }
+function noise(a: number, b: number, dur: number, g = 0.2, at = 0, q = 1, type: BiquadFilterType = 'bandpass', to?: AudioNode) { if (!ac) return; const t = ac.currentTime + at, s = ac.createBufferSource(), f = ac.createBiquadFilter(), e = ac.createGain(); s.buffer = nb; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(a, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, b), t + dur); e.gain.setValueAtTime(g, t); e.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f).connect(e).connect(to ?? out); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02); }
+/** k: 0..1 loudness by distance */
+export const sfx: Record<string, (k: number, x?: number) => void> = {
+  jump: k => noise(500, 1300, 0.14, 0.22 * k), djump: k => { noise(700, 2200, 0.18, 0.22 * k); tone('sine', 320, 620, 0.14, 0.08 * k); }, land: (k, x = 5) => { noise(260, 90, 0.13, Math.min(0.5, x * 0.03) * k, 0, 0.7); tone('sine', 110, 50, 0.12, Math.min(0.4, x * 0.025) * k); }, step: k => noise(900, 500, 0.04, 0.05 * k, 0, 2), mantle: k => { noise(1500, 700, 0.09, 0.16 * k); tone('triangle', 180, 260, 0.1, 0.1 * k); },
+  dash: k => noise(600, 3600, 0.22, 0.4 * k, 0, 0.8), shield: k => { tone('sine', 520, 880, 0.35, 0.14 * k); tone('sine', 783, 1320, 0.4, 0.09 * k); }, shockwind: k => tone('sawtooth', 70, 260, 0.4, 0.13 * k), shock: k => { tone('sine', 130, 30, 0.55, 0.6 * k); noise(1100, 90, 0.4, 0.45 * k, 0, 0.5, 'lowpass'); }, jab: k => noise(2400, 700, 0.07, 0.25 * k), pulse: k => { tone('sawtooth', 300, 50, 0.3, 0.2 * k); noise(3000, 200, 0.3, 0.38 * k, 0, 0.6, 'lowpass'); }, fizzle: k => tone('triangle', 300, 120, 0.15, 0.07 * k),
+  hit: (k, x = 6) => { const h = Math.min(1, x / 18); tone('sine', 190 - 90 * h, 36, 0.16 + 0.24 * h, (0.3 + 0.4 * h) * k); noise(2600 - 1300 * h, 220, 0.1 + 0.14 * h, 0.4 * k, 0, 0.6); }, block: k => { tone('triangle', 1500, 1100, 0.2, 0.18 * k); tone('sine', 2250, 2000, 0.3, 0.09 * k); }, break: k => { for (let i = 0; i < 6; i++) tone('triangle', 2600 - i * 260, 900, 0.16, 0.1 * k, i * 0.025); noise(5000, 1200, 0.3, 0.32 * k); }, burn: k => noise(4200, 1500, 0.35, 0.3 * k), fall: k => tone('sine', 900, 90, 0.9, 0.13 * k), impact: k => { tone('sine', 100, 24, 0.7, 0.7 * k); noise(900, 60, 0.6, 0.6 * k, 0, 0.5, 'lowpass'); }, collapse: k => { noise(500, 50, 1.3, 0.6 * k, 0, 0.6, 'lowpass'); tone('sawtooth', 80, 28, 1, 0.18 * k); },
+  w_break: () => { for (let i = 0; i < 3; i++) { tone('sawtooth', 92 - i * 8, 54, 0.5, 0.2, i * 0.55); noise(320, 140, 0.45, 0.25, i * 0.55, 6); } }, w_heat: () => { noise(700, 6500, 2.4, 0.16, 0, 5); tone('sine', 700, 1900, 2.4, 0.05); }, w_hail: () => { for (let i = 0; i < 4; i++) tone('sine', 2300 - i * 160, 620, 0.7, 0.1, i * 0.34); },
+  bell: () => { tone('square', 660, 655, 0.12, 0.06); tone('square', 880, 875, 0.2, 0.06, 0.13); }, tick: () => tone('square', 440, 430, 0.12, 0.13), go: () => { tone('square', 880, 870, 0.5, 0.14); tone('sine', 110, 50, 0.5, 0.4); }, ko: () => { tone('square', 523, 520, 0.09, 0.1); tone('square', 784, 780, 0.2, 0.1, 0.09); }, crown: () => [659, 784, 988].forEach((f, i) => tone('triangle', f, f, 0.22, 0.14, i * 0.09)), win: () => [392, 523, 659, 784, 1047].forEach((f, i) => { tone('triangle', f, f, 0.5, 0.18, i * 0.13); tone('square', f / 2, f / 2, 0.3, 0.05, i * 0.13); }), lose: () => [392, 370, 349, 294].forEach((f, i) => tone('sawtooth', f, f * 0.94, 0.34, 0.08, i * 0.28)), final: () => { for (let i = 0; i < 3; i++) { tone('sawtooth', 196, 190, 0.5, 0.12, i * 0.6); tone('sawtooth', 294, 288, 0.5, 0.12, i * 0.6); } }, ui: () => { noise(1800, 900, 0.03, 0.2); tone('square', 210, 160, 0.05, 0.08); }, emote: k => tone('sine', 600, 900, 0.12, 0.1 * k), slip: () => noise(380, 300, 0.09, 0.09, 0, 9),
+};
+let whineO: OscillatorNode | null = null, whineG: GainNode;
+export function whine(k: number) { if (!ac) return; if (!whineO) { whineO = ac.createOscillator(); whineG = ac.createGain(); whineO.type = 'sawtooth'; whineG.gain.value = 0; whineO.connect(whineG).connect(out); whineO.start(); } whineO.frequency.setTargetAtTime(130 + k * 520, ac.currentTime, 0.02); whineG.gain.setTargetAtTime(k > 0 ? 0.025 + 0.05 * k : 0, ac.currentTime, 0.02); }
+// Percussion that gains layers as the match gets tense
+let nextBeat = 0, beat = 0;
+export function music(level: number) {
+  if (!ac || level <= 0) { nextBeat = 0; return; } const step = 60 / (level > 2 ? 132 : 116) / 4; if (nextBeat < ac.currentTime) nextBeat = ac.currentTime + 0.05;
+  while (nextBeat < ac.currentTime + 0.15) {
+    const at = nextBeat - ac.currentTime, b = beat++ % 32, s = b % 16; nextBeat += step;
+    if ([0, 6, 10].includes(s)) tone('sine', 120, 42, 0.24, 0.5, at, mus); if ([3, 7, 11, 14].includes(s)) { tone('sine', 330, 210, 0.09, 0.17, at, mus); noise(1500, 900, 0.04, 0.12, at, 3, 'bandpass', mus); }
+    if (level > 1 && s % 2 === 0) noise(7000, 5000, 0.03, 0.09, at, 1, 'highpass', mus); if (level > 1 && [4, 12].includes(s)) noise(2300, 1100, 0.12, 0.3, at, 0.8, 'bandpass', mus);
+    const root = [55, 55, 65.4, 49][Math.floor(beat / 32) % 4]; if ([0, 3, 6, 8, 11, 14].includes(s)) tone('sawtooth', root * (s === 11 ? 1.5 : 1), root, 0.16, level > 1 ? 0.13 : 0.07, at, mus); if (level > 2 && s % 4 === 2) tone('square', root * 8 * [1, 1.2, 1.5, 1.8][(b >> 2) % 4], root * 8, 0.09, 0.045, at, mus);
+  }
+}
