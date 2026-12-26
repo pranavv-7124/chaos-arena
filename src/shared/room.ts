@@ -52,7 +52,7 @@ export class Room {
       if (!Array.isArray(msg.a)) return;
       for (const a of msg.a.slice(0, 12)) {
         if (!Array.isArray(a)) continue;
-        const i: Input = { seq: int(a[0], 0, 1e9, 0), mx: num(a[1], -1, 1), mz: num(a[2], -1, 1), yaw: num(a[3], -1e4, 1e4), b: int(a[4], 0, 31, 0) };
+        const i: Input = { seq: int(a[0], 0, 1e9, 0), mx: num(a[1], -1, 1), mz: num(a[2], -1, 1), yaw: num(a[3], -1e4, 1e4), b: int(a[4], 0, 63, 0) };
         const lastSeq = p.q.length ? p.q[p.q.length - 1].seq : p.ack; if (i.seq > lastSeq && p.q.length < 40) p.q.push(i);
       }
       return;
@@ -96,8 +96,8 @@ export class Room {
   private snap() {
     const g = this.game, r = (v: number) => Math.round(v * 100) / 100, fx = g.fx; g.fx = [];
     const ps = [...g.players.values()].map(p => { const b = p.b; return [p.id, r(b.x), r(b.y), r(b.z), r(b.vx), r(b.vy), r(b.vz), r(b.yaw), Math.round(b.grip), flags(p, g), p.lives, p.score, b.st, r(Math.max(0, b.hold))]; });
-    const base = { t: 's', k: g.tick, ph: g.phase, tl: r(g.timeLeft()), ps, pl: g.plats.map(p => [p.st, p.heat, r(p.st ? p.t : p.ht)]), cr: r(g.plats[0].r), mt: g.meteors.map(m => [m.id, r(m.x), r(m.z), m.r, r(m.t), m.ghost ? 1 : 0]), fx };
-    for (const m of this.members.values()) { if (!m.send) continue; const p = g.players.get(m.id)!; m.send({ ...base, ack: p.ack, me: PKEYS.map(k => Math.round(p.b[k] * 1e4) / 1e4), rt: r(p.respawnT) }); }
+    const base = { t: 's', k: g.tick, ph: g.phase, tl: r(g.timeLeft()), ps, pl: g.plats.map(p => [p.st, p.heat, r(p.st ? p.t : p.ht)]), cr: r(g.plats[0].r), mt: g.meteors.map(m => [m.id, r(m.x), r(m.z), m.r, r(m.t), m.ghost ? 1 : 0]), rk: g.rocks.map(k => [k.id, r(k.x), r(k.y), r(k.z), k.hot > 0 ? 1 : 0]), tm: g.term ? [g.term.x, g.term.y, g.term.z, r(g.term.t), g.term.by, r(Math.min(1, g.term.prog)), g.term.kind] : null, env: [g.env.tx, g.env.tz, g.env.g, r(g.tilt.t > T.tiltTime ? g.tilt.a : -99)], own: g.plats.filter(p => p.owner !== undefined && (p.st === 1 || p.heat)).map(p => [p.id, p.owner!]).concat(g.orders.map(o => [o.pl.id, o.by])), fx };
+    for (const m of this.members.values()) { if (!m.send) continue; const p = g.players.get(m.id)!; m.send({ ...base, ack: p.ack, me: PKEYS.map(k => Math.round(p.b[k] * 1e4) / 1e4), rt: r(p.respawnT), ov: p.over, ot: r(p.overT) }); }
   }
 }
 export const F = { ground: 1, charge: 2, shield: 4, stun: 8, prot: 16, dash: 32, crown: 64, dashing: 128, wind: 256, mantle: 512 };

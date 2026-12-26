@@ -1,5 +1,5 @@
 import { BTN } from '../shared/sim';
-export const ACTIONS = [['fwd', 'Move forward', 'KeyW'], ['back', 'Move back', 'KeyS'], ['left', 'Move left', 'KeyA'], ['right', 'Move right', 'KeyD'], ['jump', 'Jump / double jump', 'Space'], ['attack', 'Jab (tap), Charged Pulse (hold)', 'M0'], ['dash', 'Dash', 'ShiftLeft'], ['shield', 'Shield', 'M2'], ['shock', 'Shockwave', 'KeyE'], ['follow', 'Ghost: follow a player', 'KeyF'], ['e0', 'Emote 1', 'Digit1'], ['e1', 'Emote 2', 'Digit2'], ['e2', 'Emote 3', 'Digit3'], ['e3', 'Emote 4', 'Digit4']] as const;
+export const ACTIONS = [['fwd', 'Move forward', 'KeyW'], ['back', 'Move back', 'KeyS'], ['left', 'Move left', 'KeyA'], ['right', 'Move right', 'KeyD'], ['jump', 'Jump / double jump', 'Space'], ['attack', 'Jab (tap), Charged Pulse (hold)', 'M0'], ['dash', 'Dash', 'ShiftLeft'], ['shield', 'Shield', 'M2'], ['shock', 'Shockwave', 'KeyE'], ['over', 'Use Override', 'KeyQ'], ['follow', 'Ghost: follow a player', 'KeyF'], ['e0', 'Emote 1', 'Digit1'], ['e1', 'Emote 2', 'Digit2'], ['e2', 'Emote 3', 'Digit3'], ['e3', 'Emote 4', 'Digit4']] as const;
 export type Action = (typeof ACTIONS)[number][0];
 export const defaults = () => Object.fromEntries(ACTIONS.map(a => [a[0], a[2]])) as Record<Action, string>;
 export const store = { get<X>(k: string, d: X): X { try { const v = localStorage.getItem('chaos.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k: string, v: unknown) { try { localStorage.setItem('chaos.' + k, JSON.stringify(v)); } catch { /* private mode */ } } };
@@ -22,6 +22,6 @@ export class Controls {
   on(a: Action) { return this.active && this.down.has(this.binds[a]); }
   took(a: Action) { return this.hits.delete(a); }
   /** Quick taps between two steps still count as one press. */
-  read() { let b = this.tap; this.tap = 0; for (const a of ['jump', 'attack', 'dash', 'shield', 'shock'] as const) if (this.on(a)) b |= BTN[a]; return { mx: (this.on('right') ? 1 : 0) - (this.on('left') ? 1 : 0), mz: (this.on('fwd') ? 1 : 0) - (this.on('back') ? 1 : 0), yaw: this.yaw, b }; }
+  read() { let b = this.tap; this.tap = 0; for (const a of ['jump', 'attack', 'dash', 'shield', 'shock', 'over'] as const) if (this.on(a)) b |= BTN[a]; return { mx: (this.on('right') ? 1 : 0) - (this.on('left') ? 1 : 0), mz: (this.on('fwd') ? 1 : 0) - (this.on('back') ? 1 : 0), yaw: this.yaw, b }; }
 }
 const clampMove = (v: number) => Math.abs(v) > 400 ? 0 : v; // some browsers report a huge jump right after locking

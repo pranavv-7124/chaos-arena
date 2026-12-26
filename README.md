@@ -4,11 +4,35 @@ A knockback brawler for 2 to 8 friends that runs in the browser, where the arena
 
 ![Title screen above a floating weather station at dusk](docs/title.jpg)
 
-Nobody shoots anybody. You wear down a rival's **Grip**, shove them toward the edge, and let a broken weather station do the rest. Open the page, send your friends the link, play.
+In most party brawlers you pick up a weapon. Here **you take over the map**. Hijack the station, point at the platform your friends are standing on, and drop it, fling it or set it on fire. Open the page, send the link, play.
+
+## Take over the station
+
+![Aiming an Override at the North deck](docs/override.jpg)
+
+Terminals appear around the arena. Hold one for a second and a half without being hit, and the station is yours for one order:
+
+- **Drop** cracks the platform and sends it into the storm.
+- **Fling** kicks everyone on it into the air. Jump at the right moment to dodge.
+- **Burn** turns the floor red hot for everyone except you.
+
+The platform glows in your colour first, so your friends know exactly who to blame.
+
+## An arena that fights back
+
+Five events: platforms break away, floors burn, meteors fall, the whole station **tilts**, and **gravity** lets go. Meteors leave rocks behind, and you can hit them at people. Raise a Shield and the rock goes back to its sender.
 
 | Hailfire: leave the circles | Overheat: get off the floor |
 | --- | --- |
 | ![Fighters around a meteor warning on the Core](docs/hailfire.jpg) | ![The Core covered in burning metal](docs/overheat.jpg) |
+
+The match starts at dusk and ends inside the storm. The clouds climb, the rain arrives and the light goes cold as time runs out.
+
+![Rain and low gravity late in a match](docs/storm.jpg)
+
+WARDEN, the station's safety computer, watches all of it and has opinions about you by name. The last knockout is replayed on its security camera.
+
+![Slow-motion replay of the final knockout](docs/replay.jpg)
 
 ## How a match plays
 
@@ -23,6 +47,7 @@ Nobody shoots anybody. You wear down a rival's **Grip**, shove them toward the e
 | Dash | Left Shift | Attack, escape or save yourself |
 | Shield | Right click | Blocks Jab and Shockwave, but never the arena |
 | Shockwave | E | Pushes everyone around you |
+| Override | Q | Commands the platform you are looking at |
 
 Jab beats Pulse, Pulse beats Shield, Shield beats Jab. Every key can be changed.
 
@@ -36,7 +61,7 @@ Jab beats Pulse, Pulse beats Shield, Shield beats Jab. Every key can be changed.
 
 - **One rulebook.** The same TypeScript game rules run on the server and in the browser.
 - **Fair hits.** The server decides every hit, launch and fall. Your own movement is predicted locally, so controls respond at once.
-- **Light.** The whole game is under 1 MB. A player uses about 14 KB per second.
+- **Light.** The whole game is under 1 MB. A player uses about 15 KB per second.
 - **Stays together.** Lose your connection and you have 60 seconds to return with your score. If the host leaves, someone else takes over.
 - **All original.** Arena, characters and effects are built in code with Three.js, and every sound is synthesised live.
 
@@ -49,7 +74,7 @@ test         full bot matches and a live network test
 
 ## Status
 
-Playable now: Chaos Royale, three arena events, private rooms, bots, ghosts. Next: Team Mayhem (4v4), final character art, more events.
+Playable now: Chaos Royale, Overrides, five arena events, hittable rocks, private rooms, bots, ghosts, final replay. Next: Team Mayhem (4v4), final character art, more events.
 
 <details><summary>Run it yourself</summary>
 
